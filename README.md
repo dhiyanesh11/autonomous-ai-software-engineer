@@ -2,7 +2,7 @@
 
 An autonomous AI coding assistant built from scratch using FastAPI, React, and modern LLMs. This project gradually evolves from a simple AI chatbot into a multi-agent software engineer capable of planning, writing, debugging, reviewing, and executing code.
 
-> **Current Version:** V0.1 ✅
+> **Current Version:** V0.2 ✅
 
 ---
 
@@ -25,7 +25,7 @@ The goal is to understand **how these systems work internally** by building one 
 | Version | Status | Features |
 |----------|--------|----------|
 | V0.1 | ✅ | AI Chat |
-| V0.2 | ⏳ | Workspace + File Tools |
+| V0.2 | ✅ | Secure Workspace + File Tool System |
 | V0.3 | ⏳ | Terminal Execution |
 | V0.4 | ⏳ | AI Code Generation |
 | V0.5 | ⏳ | Planner Agent |
@@ -40,7 +40,6 @@ The goal is to understand **how these systems work internally** by building one 
 # 🏗 Architecture
 
 ```
-
                     User
                       │
                       ▼
@@ -55,9 +54,13 @@ The goal is to understand **how these systems work internally** by building one 
                       │
                  LLM Service
                       │
-                OpenRouter API
-                      │
-                 Qwen3 Coder
+                 Tool Manager
+              ┌───────┴────────┐
+              │                │
+         File Tools        OpenRouter API
+              │                │
+              ▼                ▼
+          Workspace      Qwen3 Coder
 
 ```
 
@@ -69,27 +72,28 @@ The goal is to understand **how these systems work internally** by building one 
 
 autonomous-ai-software-engineer/
 
+autonomous-ai-software-engineer/
+
 ├── backend/
-│
-├── agents/
-│ └── chat_agent.py
-│
-├── api/
-│ └── chat.py
-│
-├── models/
-│ └── schemas.py
-│
-├── services/
-│ └── llm.py
-│
-├── config.py
-├── main.py
-├── requirements.txt
-└── .env.example
+│   ├── agents/
+│   ├── api/
+│   ├── models/
+│   ├── services/
+│   ├── tools/
+│   │   ├── base.py
+│   │   ├── file_tools.py
+│   │   ├── manager.py
+│   │   ├── registry.py
+│   │   └── README.md
+│   ├── utils/
+│   ├── workspace/
+│   ├── config.py
+│   ├── main.py
+│   └── requirements.txt
 │
 ├── frontend/
-│
+├── docker/
+├── vector_db/
 └── README.md
 
 ```
@@ -134,10 +138,21 @@ autonomous-ai-software-engineer/
 - FastAPI REST API
 - OpenRouter Integration
 - Qwen3 Coder
-- Modular architecture
-- Environment configuration
+- Modular Backend
 - Logging
-- Error handling
+- Error Handling
+
+### ✅ Tool System
+
+- Tool Abstraction (BaseTool)
+- Tool Registry
+- Tool Manager
+- Secure Workspace Sandbox
+- Read File
+- Write File
+- Delete File
+- List Files
+- Structured JSON Responses
 
 ---
 
@@ -151,7 +166,7 @@ autonomous-ai-software-engineer/
 
 ---
 
-## 🔄 V0.2
+## ✅ V0.2
 
 Workspace Management
 
@@ -164,13 +179,12 @@ Workspace Management
 
 ## 🔄 V0.3
 
-Terminal Execution
+LLM Tool Calling
 
-- Run Python
-- Run npm
-- Capture Output
-- Execute Commands
-
+- Function Calling
+- Tool Selection
+- Tool Execution Loop
+- AI Uses Tools Automatically
 ---
 
 ## 🔄 V0.4
