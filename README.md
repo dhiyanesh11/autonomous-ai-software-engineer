@@ -1,0 +1,359 @@
+# 🤖 Autonomous AI Software Engineer
+
+An autonomous AI coding assistant built from scratch using FastAPI, React, and modern LLMs. This project gradually evolves from a simple AI chatbot into a multi-agent software engineer capable of planning, writing, debugging, reviewing, and executing code.
+
+> **Current Version:** V0.1 ✅
+
+---
+
+# 🚀 Vision
+
+Instead of building another AI wrapper, this project focuses on learning and implementing the core concepts behind modern AI coding assistants such as:
+
+- Cursor
+- Claude Code
+- Devin
+- Windsurf
+- Cline
+
+The goal is to understand **how these systems work internally** by building one from scratch.
+
+---
+
+# ✨ Features
+
+| Version | Status | Features |
+|----------|--------|----------|
+| V0.1 | ✅ | AI Chat |
+| V0.2 | ⏳ | Workspace + File Tools |
+| V0.3 | ⏳ | Terminal Execution |
+| V0.4 | ⏳ | AI Code Generation |
+| V0.5 | ⏳ | Planner Agent |
+| V0.6 | ⏳ | Task Queue |
+| V0.7 | ⏳ | Memory |
+| V0.8 | ⏳ | Auto Debugging |
+| V0.9 | ⏳ | Code Review |
+| V1.0 | ⏳ | Multi-Agent AI Software Engineer |
+
+---
+
+# 🏗 Architecture
+
+```
+
+                    User
+                      │
+                      ▼
+               React Frontend
+                      │
+               POST /chat API
+                      │
+                      ▼
+                FastAPI Backend
+                      │
+                 Chat Agent
+                      │
+                 LLM Service
+                      │
+                OpenRouter API
+                      │
+                 Qwen3 Coder
+
+```
+
+---
+
+# 📂 Project Structure
+
+```
+
+autonomous-ai-software-engineer/
+
+├── backend/
+│
+├── agents/
+│ └── chat_agent.py
+│
+├── api/
+│ └── chat.py
+│
+├── models/
+│ └── schemas.py
+│
+├── services/
+│ └── llm.py
+│
+├── config.py
+├── main.py
+├── requirements.txt
+└── .env.example
+│
+├── frontend/
+│
+└── README.md
+
+```
+
+---
+
+# ⚙️ Tech Stack
+
+## Backend
+
+- FastAPI
+- Python
+- OpenAI SDK
+- Pydantic
+- Uvicorn
+
+## AI
+
+- OpenRouter
+- Qwen3 Coder
+
+## Frontend *(Coming Soon)*
+
+- React
+- TypeScript
+- Tailwind CSS
+- Monaco Editor
+
+## Future Technologies
+
+- ChromaDB
+- LlamaIndex
+- Docker
+- AsyncIO
+
+---
+
+# 🧠 Current Features
+
+### ✅ AI Chat
+
+- FastAPI REST API
+- OpenRouter Integration
+- Qwen3 Coder
+- Modular architecture
+- Environment configuration
+- Logging
+- Error handling
+
+---
+
+# 🛣 Roadmap
+
+## ✅ V0.1
+
+- AI Chat
+- FastAPI Backend
+- OpenRouter Integration
+
+---
+
+## 🔄 V0.2
+
+Workspace Management
+
+- Read Files
+- Write Files
+- Delete Files
+- List Directory
+
+---
+
+## 🔄 V0.3
+
+Terminal Execution
+
+- Run Python
+- Run npm
+- Capture Output
+- Execute Commands
+
+---
+
+## 🔄 V0.4
+
+AI Code Generation
+
+- Generate Project Files
+- Multi-file Generation
+- Project Scaffolding
+
+---
+
+## 🔄 V0.5
+
+Planner Agent
+
+- Task Decomposition
+- Planning
+- Reasoning
+
+---
+
+## 🔄 V0.6
+
+Task Queue
+
+- Sequential Execution
+- Retry Logic
+- Async Tasks
+
+---
+
+## 🔄 V0.7
+
+Memory
+
+- ChromaDB
+- Embeddings
+- Semantic Search
+- Workspace Memory
+
+---
+
+## 🔄 V0.8
+
+Auto Debugger
+
+- Read Errors
+- Fix Bugs
+- Retry Automatically
+
+---
+
+## 🔄 V0.9
+
+Code Review
+
+- Security Analysis
+- Performance Review
+- Code Quality
+
+---
+
+## 🔄 V1.0
+
+Multi-Agent AI Software Engineer
+
+Manager Agent
+
+- Planner
+- Coder
+- Debugger
+- Reviewer
+- Memory
+
+---
+
+# 🚀 Getting Started
+
+## Clone Repository
+
+```bash
+git clone https://github.com/dhiyanesh11/autonomous-ai-software-engineer.git
+
+cd autonomous-ai-software-engineer
+```
+
+## Backend Setup
+
+```bash
+cd backend
+
+python -m venv venv
+```
+
+### Windows
+
+```bash
+venv\Scripts\activate
+```
+
+Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+Create `.env`
+
+```env
+OPENROUTER_API_KEY=your_api_key_here
+
+MODEL=qwen/qwen3-coder
+
+MAX_TOKENS=512
+
+TEMPERATURE=0.2
+```
+
+Run
+
+```bash
+uvicorn main:app --reload
+```
+
+Open
+
+```
+http://127.0.0.1:8000/docs
+```
+
+---
+
+# 📸 Screenshots
+
+### V0.1
+
+*(Coming Soon)*
+
+---
+
+# 🎯 Learning Objectives
+
+This project is designed to learn:
+
+- Agentic AI
+- Tool Calling
+- LLM APIs
+- Prompt Engineering
+- FastAPI
+- React
+- Vector Databases
+- Retrieval-Augmented Generation (RAG)
+- Multi-Agent Systems
+- Autonomous AI Workflows
+- Production Software Architecture
+
+---
+
+# 📌 Future Improvements
+
+- React Chat Interface
+- Monaco Code Editor
+- Terminal Emulator
+- Docker Sandbox
+- Git Integration
+- Streaming Responses
+- Voice Interface
+- Multi-Model Support
+- Plugin System
+
+---
+
+# 📄 License
+
+This project is licensed under the MIT License.
+
+---
+
+# 👨‍💻 Author
+
+**Sai Dhiyanesh**
+
+Computer Science Engineering Student
+
+Building an autonomous AI software engineer from scratch to learn modern Agentic AI systems.
