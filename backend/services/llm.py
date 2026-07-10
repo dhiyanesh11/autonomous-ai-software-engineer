@@ -10,32 +10,27 @@ client = OpenAI(
 class LLMService:
 
     @staticmethod
-    def chat(prompt: str):
+    def chat(system_prompt: str = None, user_prompt: str = None, messages: list = None):
+        if messages is None:
+            if system_prompt is None or user_prompt is None:
+                raise ValueError("Either 'messages' must be provided, or both 'system_prompt' and 'user_prompt' must be provided.")
+            messages = [
+                {
+                    "role": "system",
+                    "content": system_prompt,
+                },
+                {
+                    "role": "user",
+                    "content": user_prompt,
+                },
+            ]
 
         try:
             response = client.chat.completions.create(
                 model=settings.MODEL,
-                messages=[
-                    {
-                        "role": "system",
-                        "content": """
-You are an expert software engineer.
-
-Rules:
-- Return clean, production-quality code.
-- Explain only when necessary.
-- Use Markdown formatting.
-- Follow Python best practices.
-- If returning code, wrap it in Markdown code blocks.
-"""
-                    },  # <-- Comma added here
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ],
-                max_tokens=512,
-                temperature=0.2,
+                messages=messages,
+                max_tokens=settings.MAX_TOKENS,
+                temperature=settings.TEMPERATURE,
             )
 
             return response.choices[0].message.content

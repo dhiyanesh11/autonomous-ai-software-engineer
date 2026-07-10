@@ -19,7 +19,15 @@ def safe_path(relative_path: str):
 class ReadFileTool(BaseTool):
 
     name = "read_file"
-    description = "Read a file"
+
+    description = "Read the contents of a file from the workspace."
+
+    parameters = {
+        "path": {
+            "type": "string",
+            "description": "Relative path of the file."
+        }
+    }
 
     def execute(self, path):
 
@@ -41,7 +49,19 @@ class ReadFileTool(BaseTool):
 class WriteFileTool(BaseTool):
 
     name = "write_file"
-    description = "Write file"
+
+    description = "Create or overwrite a file inside the workspace."
+
+    parameters = {
+        "path": {
+            "type": "string",
+            "description": "Relative file path."
+        },
+        "content": {
+            "type": "string",
+            "description": "Content to write."
+        }
+    }
 
     def execute(self, path, content):
 
@@ -67,7 +87,14 @@ class DeleteFileTool(BaseTool):
 
     name = "delete_file"
 
-    description = "Delete file"
+    description = "Delete a file from the workspace."
+
+    parameters = {
+        "path": {
+            "type": "string",
+            "description": "Relative file path."
+        }
+    }
 
     def execute(self, path):
 
@@ -91,7 +118,15 @@ class ListFilesTool(BaseTool):
 
     name = "list_files"
 
-    description = "List files"
+    description = "List files inside a workspace directory."
+
+    parameters = {
+        "path": {
+            "type": "string",
+            "description": "Directory path.",
+            "default": ""
+        }
+    }
 
     def execute(self, path=""):
 
