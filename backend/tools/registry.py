@@ -5,6 +5,13 @@ from tools.file_tools import (
     DeleteFileTool,
     ListFilesTool,
 )
+from tools.terminal_tools import (
+    RunCommandTool,
+    RunPythonTool,
+    RunPipTool,
+    RunNpmTool,
+    RunGitTool,
+)
 
 TOOLS: dict[str, BaseTool] = {}
 
@@ -19,4 +26,9 @@ def register(tool: BaseTool) -> None:
 register(ReadFileTool())
 register(WriteFileTool())
 register(DeleteFileTool())
-register(ListFilesTool())   
+register(ListFilesTool())
+register(RunCommandTool())
+register(RunPythonTool())
+register(RunPipTool())
+register(RunNpmTool())
+register(RunGitTool())

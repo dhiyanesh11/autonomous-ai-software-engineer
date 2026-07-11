@@ -2,7 +2,7 @@
 
 An autonomous AI coding assistant built from scratch using FastAPI, React, and modern LLMs. This project gradually evolves from a simple AI chatbot into a multi-agent software engineer capable of planning, writing, debugging, reviewing, and executing code.
 
-> **Current Version:** V0.2 ✅
+> **Current Version:** V0.4 ✅
 
 ---
 
@@ -26,13 +26,13 @@ The goal is to understand **how these systems work internally** by building one 
 |----------|--------|----------|
 | V0.1 | ✅ | AI Chat |
 | V0.2 | ✅ | Secure Workspace + File Tool System |
-| V0.3 | ⏳ | Terminal Execution |
-| V0.4 | ⏳ | AI Code Generation |
-| V0.5 | ⏳ | Planner Agent |
-| V0.6 | ⏳ | Task Queue |
-| V0.7 | ⏳ | Memory |
-| V0.8 | ⏳ | Auto Debugging |
-| V0.9 | ⏳ | Code Review |
+| V0.3 | ✅ | LLM Tool Calling (Agent Loop) |
+| V0.4 | ✅ | Terminal Execution |
+| V0.5 | ⏳ | AI Code Generation |
+| V0.6 | ⏳ | Planner Agent |
+| V0.7 | ⏳ | Task Queue |
+| V0.8 | ⏳ | Memory |
+| V0.9 | ⏳ | Auto Debugging |
 | V1.0 | ⏳ | Multi-Agent AI Software Engineer |
 
 ---
@@ -58,6 +58,7 @@ The goal is to understand **how these systems work internally** by building one 
               ┌───────┴────────┐
               │                │
          File Tools        OpenRouter API
+         Terminal Tools        │
               │                │
               ▼                ▼
           Workspace      Qwen3 Coder
@@ -72,8 +73,6 @@ The goal is to understand **how these systems work internally** by building one 
 
 autonomous-ai-software-engineer/
 
-autonomous-ai-software-engineer/
-
 ├── backend/
 │   ├── agents/
 │   ├── api/
@@ -82,6 +81,7 @@ autonomous-ai-software-engineer/
 │   ├── tools/
 │   │   ├── base.py
 │   │   ├── file_tools.py
+│   │   ├── terminal_tools.py
 │   │   ├── manager.py
 │   │   ├── registry.py
 │   │   └── README.md
@@ -154,6 +154,17 @@ autonomous-ai-software-engineer/
 - List Files
 - Structured JSON Responses
 
+### ✅ Terminal Execution
+
+- Common execution base class helper (`TerminalTool`)
+- Execution time tracking and configurable timeouts
+- Process management using subprocess list-based args and shell=False safety
+- `run_command` with built-in safety block on dangerous commands
+- `run_python` to execute Python scripts
+- `run_pip` to manage package installations
+- `run_npm` to run Node packages (with Windows specific compatibility)
+- `run_git` to interact with source control
+
 ---
 
 # 🛣 Roadmap
@@ -177,7 +188,7 @@ Workspace Management
 
 ---
 
-## 🔄 V0.3
+## ✅ V0.3
 
 LLM Tool Calling
 
@@ -185,9 +196,20 @@ LLM Tool Calling
 - Tool Selection
 - Tool Execution Loop
 - AI Uses Tools Automatically
+
 ---
 
-## 🔄 V0.4
+## ✅ V0.4
+
+Terminal Execution
+
+- Execute arbitrary shell commands (with command safety checks)
+- Run Python, Pip, NPM, and Git tools
+- Process isolation, timeouts, and execution time measurements
+
+---
+
+## 🔄 V0.5
 
 AI Code Generation
 
@@ -197,7 +219,7 @@ AI Code Generation
 
 ---
 
-## 🔄 V0.5
+## 🔄 V0.6
 
 Planner Agent
 
@@ -207,7 +229,7 @@ Planner Agent
 
 ---
 
-## 🔄 V0.6
+## 🔄 V0.7
 
 Task Queue
 
@@ -217,7 +239,7 @@ Task Queue
 
 ---
 
-## 🔄 V0.7
+## 🔄 V0.8
 
 Memory
 
@@ -228,23 +250,13 @@ Memory
 
 ---
 
-## 🔄 V0.8
+## 🔄 V0.9
 
 Auto Debugger
 
 - Read Errors
 - Fix Bugs
 - Retry Automatically
-
----
-
-## 🔄 V0.9
-
-Code Review
-
-- Security Analysis
-- Performance Review
-- Code Quality
 
 ---
 

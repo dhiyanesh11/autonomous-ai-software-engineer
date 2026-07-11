@@ -18,6 +18,11 @@ This architecture makes the system modular, secure, and easy to extend.
 | `write_file` | Create or overwrite a file inside the workspace. |
 | `list_files` | List files and folders inside the workspace. |
 | `delete_file` | Delete a file from the workspace. |
+| `run_command` | Execute an arbitrary shell command (with safety checks). |
+| `run_python` | Run a Python script located within the workspace. |
+| `run_pip` | Run a pip command to install or manage Python packages. |
+| `run_npm` | Run an npm command in the workspace directory. |
+| `run_git` | Run a git command in the workspace directory. |
 
 ---
 
@@ -52,10 +57,11 @@ Workspace
 tools/
 │
 ├── __init__.py
-├── base.py          # Base class for every tool
-├── file_tools.py    # File operation tools
-├── registry.py      # Registers available tools
-├── manager.py       # Executes requested tools
+├── base.py            # Base class for every tool
+├── file_tools.py      # File operation tools
+├── terminal_tools.py  # Terminal execution tools
+├── registry.py        # Registers available tools
+├── manager.py         # Executes requested tools
 └── README.md
 ```
 
@@ -81,12 +87,27 @@ Every tool inherits from `BaseTool`.
 
 Contains implementations for:
 
-- ReadFileTool
-- WriteFileTool
-- ListFilesTool
-- DeleteFileTool
+- `ReadFileTool`
+- `WriteFileTool`
+- `ListFilesTool`
+- `DeleteFileTool`
 
-Each tool is responsible for only one operation.
+Each tool is responsible for only one file operation.
+
+---
+
+### Terminal Tools
+
+Contains implementations for:
+
+- `TerminalTool` (Helper Base)
+- `RunCommandTool`
+- `RunPythonTool`
+- `RunPipTool`
+- `RunNpmTool`
+- `RunGitTool`
+
+Features time tracking, process sandboxing, timeouts, and dangerous command blocks.
 
 ---
 
@@ -173,10 +194,7 @@ Failure:
 
 Planned additions:
 
-- Terminal Tool
-- Git Tool
 - Code Search Tool
 - Browser Tool
 - Memory Tool
 - Vector Database Tool
-- Python Execution Tool
