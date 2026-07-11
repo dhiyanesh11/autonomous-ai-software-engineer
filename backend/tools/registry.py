@@ -4,6 +4,8 @@ from tools.file_tools import (
     WriteFileTool,
     DeleteFileTool,
     ListFilesTool,
+    CreateDirectoryTool,
+    PathExistsTool,
 )
 from tools.terminal_tools import (
     RunCommandTool,
@@ -27,6 +29,8 @@ register(ReadFileTool())
 register(WriteFileTool())
 register(DeleteFileTool())
 register(ListFilesTool())
+register(CreateDirectoryTool())
+register(PathExistsTool())
 register(RunCommandTool())
 register(RunPythonTool())
 register(RunPipTool())

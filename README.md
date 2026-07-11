@@ -2,7 +2,7 @@
 
 An autonomous AI coding assistant built from scratch using FastAPI, React, and modern LLMs. This project gradually evolves from a simple AI chatbot into a multi-agent software engineer capable of planning, writing, debugging, reviewing, and executing code.
 
-> **Current Version:** V0.4 ✅
+> **Current Version:** V0.5 ✅
 
 ---
 
@@ -28,7 +28,7 @@ The goal is to understand **how these systems work internally** by building one 
 | V0.2 | ✅ | Secure Workspace + File Tool System |
 | V0.3 | ✅ | LLM Tool Calling (Agent Loop) |
 | V0.4 | ✅ | Terminal Execution |
-| V0.5 | ⏳ | AI Code Generation |
+| V0.5 | ✅ | Workspace Code Generation |
 | V0.6 | ⏳ | Planner Agent |
 | V0.7 | ⏳ | Task Queue |
 | V0.8 | ⏳ | Memory |
@@ -209,13 +209,13 @@ Terminal Execution
 
 ---
 
-## 🔄 V0.5
+## ✅ V0.5
 
-AI Code Generation
+Workspace Code Generation
 
-- Generate Project Files
-- Multi-file Generation
-- Project Scaffolding
+- Multi-file project scaffolding using composable tools
+- Workspace editing (inspecting context, reading files, appending/modifying, running, and verifying)
+- `create_directory` and `path_exists` tools for workspace exploration
 
 ---
 

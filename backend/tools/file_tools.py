@@ -149,3 +149,66 @@ class ListFilesTool(BaseTool):
                 "success": False,
                 "error": str(e)
             }
+
+
+class CreateDirectoryTool(BaseTool):
+
+    name = "create_directory"
+
+    description = "Create a directory inside the workspace."
+
+    parameters = {
+        "path": {
+            "type": "string",
+            "description": "Relative path of the directory to create."
+        }
+    }
+
+    def execute(self, path):
+
+        try:
+            folder = safe_path(path)
+            folder.mkdir(parents=True, exist_ok=True)
+            return {
+                "success": True
+            }
+
+        except Exception as e:
+            return {
+                "success": False,
+                "error": str(e)
+            }
+
+
+class PathExistsTool(BaseTool):
+
+    name = "path_exists"
+
+    description = "Check if a file or directory exists at the specified relative path."
+
+    parameters = {
+        "path": {
+            "type": "string",
+            "description": "Relative path of the file or directory to check."
+        }
+    }
+
+    def execute(self, path):
+
+        try:
+            target = safe_path(path)
+            exists = target.exists()
+            is_dir = target.is_dir() if exists else False
+            is_file = target.is_file() if exists else False
+            return {
+                "success": True,
+                "exists": exists,
+                "is_dir": is_dir,
+                "is_file": is_file
+            }
+
+        except Exception as e:
+            return {
+                "success": False,
+                "error": str(e)
+            }
