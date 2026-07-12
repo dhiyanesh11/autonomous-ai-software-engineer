@@ -4,11 +4,13 @@ from tools.prompt_builder import PromptBuilder
 from tools.manager import ToolManager
 from utils.parser import Parser
 from agents.planner_agent import PlannerAgent
+from memory.memory_manager import MemoryManager
 
 
 class ChatAgent:
 
     tool_manager = ToolManager()
+    memory_manager = MemoryManager()
 
     @staticmethod
     def run(user_message: str):
@@ -16,9 +18,19 @@ class ChatAgent:
         Public entry point of the agent.
         Generates an execution plan and runs the tasks sequentially.
         """
+        # 1. Search relevant memories for context injection
+        print("\n--- Searching Memory for Context ---")
+        memory_context = ChatAgent.memory_manager.search(user_message, top_k=5)
+        if memory_context:
+            print(f"Retrieved Memory Context:\n{memory_context}")
+
+        # 2. Extract and store any developer preferences
+        ChatAgent.memory_manager.extract_and_store_preferences(user_message)
+
+        # 3. Invoke Planner Agent with context
         print("\n--- Invoking Planner Agent ---")
         try:
-            plan = PlannerAgent.create_plan(user_message)
+            plan = PlannerAgent.create_plan(user_message, memory_context=memory_context)
             tasks = plan.get("tasks", [])
             print(f"Generated Plan:\n{json.dumps(plan, indent=2)}")
         except Exception as e:
@@ -33,6 +45,11 @@ class ChatAgent:
 
         # Initialize the conversation history with the system prompt
         system_prompt = PromptBuilder.build()
+
+        # Prepend memory context to the system prompt if present, so the executor also knows it
+        if memory_context:
+            system_prompt = f"{memory_context}\n{system_prompt}"
+
         messages = [
             {
                 "role": "system",
@@ -40,7 +57,7 @@ class ChatAgent:
             }
         ]
 
-        # Sequentially execute each task
+        # 4. Sequentially execute each task
         for task in tasks:
             task["status"] = "in_progress"
             task_id = task["id"]
@@ -65,7 +82,10 @@ class ChatAgent:
                 print(f"Task {task_id} failed. Aborting plan execution.")
                 break
 
-        # Generate a final summary response
+        # 5. Generate and store/update project summary
+        ChatAgent.memory_manager.update_project_summary(user_message, tasks)
+
+        # 6. Generate a final summary response
         print("\n--- Generating Final Summary ---")
         summary_prompt = (
             f"All tasks in the plan have been processed.\n"
@@ -101,6 +121,7 @@ class ChatAgent:
         max_iterations = 10
         task_completed = False
         last_response = ""
+        modified_files = set()
 
         for iteration in range(1, max_iterations + 1):
             print(f"  [Iteration {iteration}]...")
@@ -116,6 +137,12 @@ class ChatAgent:
             if tool_call is not None and "tool" in tool_call:
                 tool_name = tool_call["tool"]
                 arguments = tool_call.get("arguments", {})
+
+                # Track file modifications for memory updates at task-end
+                if tool_name == "write_file" and "path" in arguments:
+                    modified_files.add(arguments["path"])
+                elif tool_name == "delete_file" and "path" in arguments:
+                    ChatAgent.memory_manager.delete_file_summary(arguments["path"])
 
                 print(f"  Executing tool '{tool_name}' with arguments: {arguments}")
 
@@ -142,6 +169,10 @@ class ChatAgent:
                 })
                 task_completed = True
                 break
+
+        # Summarize modified files at the end of task run
+        for path in modified_files:
+            ChatAgent.memory_manager.update_file_summary(path)
 
         if not task_completed:
             print("  Warning: Iteration limit reached for task.")

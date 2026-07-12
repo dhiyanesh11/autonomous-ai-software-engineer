@@ -13,3 +13,7 @@ backend/.env
 # OS
 .DS_Store
 Thumbs.db
+
+# Databases & Vector db
+*.db
+vector_db/

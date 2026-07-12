@@ -32,10 +32,14 @@ Structure:
 class PlannerAgent:
 
     @staticmethod
-    def create_plan(user_message: str) -> dict:
+    def create_plan(user_message: str, memory_context: str = "") -> dict:
         """
         Decomposes a user request into a structured JSON plan with ordered tasks.
         """
+        user_content = f"Decompose the following request:\n{user_message}"
+        if memory_context:
+            user_content = f"{memory_context}\n{user_content}"
+
         messages = [
             {
                 "role": "system",
@@ -43,7 +47,7 @@ class PlannerAgent:
             },
             {
                 "role": "user",
-                "content": f"Decompose the following request:\n{user_message}",
+                "content": user_content,
             }
         ]
 

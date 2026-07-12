@@ -2,7 +2,7 @@
 
 An autonomous AI coding assistant built from scratch using FastAPI, React, and modern LLMs. This project gradually evolves from a simple AI chatbot into a multi-agent software engineer capable of planning, writing, debugging, reviewing, and executing code.
 
-> **Current Version:** V0.6 ✅
+> **Current Version:** V0.7 ✅
 
 ---
 
@@ -30,9 +30,9 @@ The goal is to understand **how these systems work internally** by building one 
 | V0.4 | ✅ | Terminal Execution |
 | V0.5 | ✅ | Workspace Code Generation |
 | V0.6 | ✅ | Planner Agent |
-| V0.7 | ⏳ | Task Queue |
-| V0.8 | ⏳ | Memory |
-| V0.9 | ⏳ | Auto Debugging |
+| V0.7 | ✅ | Memory (RAG) |
+| V0.8 | ⏳ | Auto Debugging |
+| V0.9 | ⏳ | Code Review |
 | V1.0 | ⏳ | Multi-Agent AI Software Engineer |
 
 ---
@@ -231,24 +231,24 @@ Planner Agent
 
 ---
 
-## 🔄 V0.7
+## ✅ V0.7
+
+Memory (RAG + Workspace Memory)
+
+- Separate vector stores for `code_memory`, `project_memory`, and `conversation_memory`
+- Top-K RAG context search injection to feed the Planner Agent with workspace history
+- Developer preference filtering and automatic task-end code summaries to avoid redundant LLM calls
+- Persistent ChromaDB indexing with updated_at/path metadata versioning
+
+---
+
+## 🔄 V0.8
 
 Task Queue
 
 - Sequential Execution
 - Retry Logic
 - Async Tasks
-
----
-
-## 🔄 V0.8
-
-Memory
-
-- ChromaDB
-- Embeddings
-- Semantic Search
-- Workspace Memory
 
 ---
 
