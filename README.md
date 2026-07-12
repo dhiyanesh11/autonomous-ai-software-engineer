@@ -2,7 +2,7 @@
 
 An autonomous AI coding assistant built from scratch using FastAPI, React, and modern LLMs. This project gradually evolves from a simple AI chatbot into a multi-agent software engineer capable of planning, writing, debugging, reviewing, and executing code.
 
-> **Current Version:** V0.5 ✅
+> **Current Version:** V0.6 ✅
 
 ---
 
@@ -29,7 +29,7 @@ The goal is to understand **how these systems work internally** by building one 
 | V0.3 | ✅ | LLM Tool Calling (Agent Loop) |
 | V0.4 | ✅ | Terminal Execution |
 | V0.5 | ✅ | Workspace Code Generation |
-| V0.6 | ⏳ | Planner Agent |
+| V0.6 | ✅ | Planner Agent |
 | V0.7 | ⏳ | Task Queue |
 | V0.8 | ⏳ | Memory |
 | V0.9 | ⏳ | Auto Debugging |
@@ -75,6 +75,8 @@ autonomous-ai-software-engineer/
 
 ├── backend/
 │   ├── agents/
+│   │   ├── chat_agent.py
+│   │   └── planner_agent.py
 │   ├── api/
 │   ├── models/
 │   ├── services/
@@ -219,13 +221,13 @@ Workspace Code Generation
 
 ---
 
-## 🔄 V0.6
+## ✅ V0.6
 
 Planner Agent
 
-- Task Decomposition
-- Planning
-- Reasoning
+- Decomposes user requests into independent executable tasks before entering execution
+- Returns structured JSON plan with ordered tasks, tracking statuses (`pending`, `in_progress`, `completed`, `failed`)
+- Implemented decoupled worker `execute_task` inside `ChatAgent` with dynamic task context execution
 
 ---
 

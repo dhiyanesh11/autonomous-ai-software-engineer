@@ -3,6 +3,7 @@ from services.llm import LLMService
 from tools.prompt_builder import PromptBuilder
 from tools.manager import ToolManager
 from utils.parser import Parser
+from agents.planner_agent import PlannerAgent
 
 
 class ChatAgent:
@@ -11,27 +12,103 @@ class ChatAgent:
 
     @staticmethod
     def run(user_message: str):
-        system_prompt = PromptBuilder.build()
+        """
+        Public entry point of the agent.
+        Generates an execution plan and runs the tasks sequentially.
+        """
+        print("\n--- Invoking Planner Agent ---")
+        try:
+            plan = PlannerAgent.create_plan(user_message)
+            tasks = plan.get("tasks", [])
+            print(f"Generated Plan:\n{json.dumps(plan, indent=2)}")
+        except Exception as e:
+            print(f"Planning failed: {e}. Falling back to single execution task.")
+            tasks = [
+                {
+                    "id": 1,
+                    "description": user_message,
+                    "status": "pending"
+                }
+            ]
 
+        # Initialize the conversation history with the system prompt
+        system_prompt = PromptBuilder.build()
         messages = [
             {
                 "role": "system",
                 "content": system_prompt,
-            },
-            {
-                "role": "user",
-                "content": user_message,
             }
         ]
 
+        # Sequentially execute each task
+        for task in tasks:
+            task["status"] = "in_progress"
+            task_id = task["id"]
+            description = task["description"]
+
+            print(f"\n--- Executing Task {task_id}: {description} ---")
+
+            # Construct task context
+            task_context = {
+                "task": task,
+                "previous_tasks": [t for t in tasks if t["id"] < task_id],
+                "completed_tasks": [t for t in tasks if t["status"] == "completed"]
+            }
+
+            # Execute current task
+            success, response = ChatAgent.execute_task(task_context, messages)
+
+            if success:
+                task["status"] = "completed"
+            else:
+                task["status"] = "failed"
+                print(f"Task {task_id} failed. Aborting plan execution.")
+                break
+
+        # Generate a final summary response
+        print("\n--- Generating Final Summary ---")
+        summary_prompt = (
+            f"All tasks in the plan have been processed.\n"
+            f"Final Plan State:\n{json.dumps({'tasks': tasks}, indent=2)}\n\n"
+            f"Provide a final response summarizing the completed work, files modified, and the final state."
+        )
+        messages.append({
+            "role": "user",
+            "content": summary_prompt
+        })
+
+        summary_response = LLMService.chat(messages=messages)
+        print(f"Final Summary:\n{summary_response}")
+        return summary_response
+
+    @staticmethod
+    def execute_task(task_context: dict, messages: list) -> tuple[bool, str]:
+        """
+        Internal worker that executes a single task's tool loop.
+        """
+        task_instruction = (
+            f"Please execute the current task.\n"
+            f"Task Context:\n{json.dumps(task_context, indent=2)}\n\n"
+            f"Use the appropriate tools to complete this task. Once this specific task is fully done, "
+            f"conclude your response without requesting further actions."
+        )
+
+        messages.append({
+            "role": "user",
+            "content": task_instruction
+        })
+
         max_iterations = 10
+        task_completed = False
+        last_response = ""
 
         for iteration in range(1, max_iterations + 1):
-            print(f"\n--- Iteration {iteration} ---")
+            print(f"  [Iteration {iteration}]...")
 
             # Call the LLM with the conversation history
             response = LLMService.chat(messages=messages)
-            print(f"LLM Response:\n{response}")
+            print(f"  LLM Response:\n{response}")
+            last_response = response
 
             # Parse the response for a tool call
             tool_call = Parser.parse(response)
@@ -40,11 +117,11 @@ class ChatAgent:
                 tool_name = tool_call["tool"]
                 arguments = tool_call.get("arguments", {})
 
-                print(f"Executing tool '{tool_name}' with arguments: {arguments}")
+                print(f"  Executing tool '{tool_name}' with arguments: {arguments}")
 
                 # Execute the tool
                 result = ChatAgent.tool_manager.execute(tool_name, arguments)
-                print(f"Tool Result:\n{result}")
+                print(f"  Tool Result:\n{result}")
 
                 # Append assistant's tool request to history
                 messages.append({
@@ -52,14 +129,26 @@ class ChatAgent:
                     "content": response
                 })
 
-                # Append the observation to history as a user role message
+                # Append the observation to history
                 messages.append({
                     "role": "user",
                     "content": f"Observation:\n\nTool: {tool_name}\n\nResult:\n{json.dumps(result)}"
                 })
             else:
-                print("Final response received.")
-                return response
+                print("  Task final response received.")
+                messages.append({
+                    "role": "assistant",
+                    "content": response
+                })
+                task_completed = True
+                break
 
-        print("Max iterations reached.")
-        return "Error: Maximum iteration limit reached without final response."
+        if not task_completed:
+            print("  Warning: Iteration limit reached for task.")
+            messages.append({
+                "role": "assistant",
+                "content": "Error: Maximum iteration limit reached without concluding task."
+            })
+            return False, "Error: Maximum iteration limit reached without concluding task."
+
+        return True, last_response
