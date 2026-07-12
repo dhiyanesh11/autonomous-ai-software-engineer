@@ -1,4 +1,11 @@
 import json
+import sys
+
+try:
+    sys.stdout.reconfigure(encoding='utf-8')
+except Exception:
+    pass
+
 from services.llm import LLMService
 from tools.prompt_builder import PromptBuilder
 from tools.manager import ToolManager
@@ -148,6 +155,20 @@ class ChatAgent:
 
                 # Execute the tool
                 result = ChatAgent.tool_manager.execute(tool_name, arguments)
+
+                # Intercept process or execution failures
+                is_exec_tool = tool_name in ["run_command", "run_python", "run_pip", "run_npm", "run_git"]
+                if is_exec_tool and (not result.get("success", False) or result.get("exit_code", 0) != 0):
+                    print(f"  [Debugger] Tool failure detected for '{tool_name}'. Intercepting for self-healing...")
+                    from debugger.debugger_agent import DebuggerAgent
+                    result = DebuggerAgent.debug_and_retry(
+                        tool_name=tool_name,
+                        arguments=arguments,
+                        failed_result=result,
+                        task_description=task_context.get("task", {}).get("description", "Execute command"),
+                        tool_manager=ChatAgent.tool_manager
+                    )
+
                 print(f"  Tool Result:\n{result}")
 
                 # Append assistant's tool request to history

@@ -2,7 +2,7 @@
 
 An autonomous AI coding assistant built from scratch using FastAPI, React, and modern LLMs. This project gradually evolves from a simple AI chatbot into a multi-agent software engineer capable of planning, writing, debugging, reviewing, and executing code.
 
-> **Current Version:** V0.7 ✅
+> **Current Version:** V0.8 ✅
 
 ---
 
@@ -31,7 +31,7 @@ The goal is to understand **how these systems work internally** by building one 
 | V0.5 | ✅ | Workspace Code Generation |
 | V0.6 | ✅ | Planner Agent |
 | V0.7 | ✅ | Memory (RAG) |
-| V0.8 | ⏳ | Auto Debugging |
+| V0.8 | ✅ | Auto Debugging & Self-Healing |
 | V0.9 | ⏳ | Code Review |
 | V1.0 | ⏳ | Multi-Agent AI Software Engineer |
 
@@ -78,6 +78,10 @@ autonomous-ai-software-engineer/
 │   │   ├── chat_agent.py
 │   │   └── planner_agent.py
 │   ├── api/
+│   ├── debugger/
+│   │   ├── debugger_agent.py
+│   │   ├── error_parser.py
+│   │   └── retry_manager.py
 │   ├── models/
 │   ├── services/
 │   ├── tools/
@@ -242,29 +246,29 @@ Memory (RAG + Workspace Memory)
 
 ---
 
-## 🔄 V0.8
+## ✅ V0.8
 
-Task Queue
+Auto Debugging & Self-Healing
 
-- Sequential Execution
-- Retry Logic
-- Async Tasks
+- Traceback parser (`ErrorParser`) to extract target files, lines, and error types
+- Automated self-healing loop executing up to 3 retries under retry manager protection
+- File backup and rollback system to revert buggy modifications and preserve sandbox files on failure
+- Recoveries from missing package dependencies by automatically invoking pip installations
 
 ---
 
 ## 🔄 V0.9
 
-Auto Debugger
+Code Review & Quality Assurance
 
-- Read Errors
-- Fix Bugs
-- Retry Automatically
+- Review suggestions based on Code Quality, Security, and Performance
+- Automatic suggestion application to optimize and refactor code outputs
 
 ---
 
 ## 🔄 V1.0
 
-Multi-Agent AI Software Engineer
+Multi-Agent Autonomous AI Software Engineer
 
 Manager Agent
 
