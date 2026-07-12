@@ -2,7 +2,7 @@
 
 An autonomous AI coding assistant built from scratch using FastAPI, React, and modern LLMs. This project gradually evolves from a simple AI chatbot into a multi-agent software engineer capable of planning, writing, debugging, reviewing, and executing code.
 
-> **Current Version:** V0.8 ✅
+> **Current Version:** V0.9 ✅
 
 ---
 
@@ -32,7 +32,7 @@ The goal is to understand **how these systems work internally** by building one 
 | V0.6 | ✅ | Planner Agent |
 | V0.7 | ✅ | Memory (RAG) |
 | V0.8 | ✅ | Auto Debugging & Self-Healing |
-| V0.9 | ⏳ | Code Review |
+| V0.9 | ✅ | Code Review & QA |
 | V1.0 | ⏳ | Multi-Agent AI Software Engineer |
 
 ---
@@ -82,6 +82,10 @@ autonomous-ai-software-engineer/
 │   │   ├── debugger_agent.py
 │   │   ├── error_parser.py
 │   │   └── retry_manager.py
+│   ├── reviewer/
+│   │   ├── reviewer_agent.py
+│   │   ├── review_prompt.py
+│   │   └── review_report.py
 │   ├── models/
 │   ├── services/
 │   ├── tools/
@@ -257,12 +261,14 @@ Auto Debugging & Self-Healing
 
 ---
 
-## 🔄 V0.9
+## ✅ V0.9
 
 Code Review & Quality Assurance
 
-- Review suggestions based on Code Quality, Security, and Performance
-- Automatic suggestion application to optimize and refactor code outputs
+- Static code analysis for formatting, readability, performance, security, and best practices
+- Auto-refactoring pipeline applying safe fixes (unused imports, range loops, redundant checks)
+- Suggestions-only report logging for high-risk warnings (secrets, database/auth configuration)
+- Synchronized code memory updates reflecting post-review refactored file content
 
 ---
 

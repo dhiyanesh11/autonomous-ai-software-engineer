@@ -65,6 +65,7 @@ class ChatAgent:
         ]
 
         # 4. Sequentially execute each task
+        all_modified_files = set()
         for task in tasks:
             task["status"] = "in_progress"
             task_id = task["id"]
@@ -80,7 +81,8 @@ class ChatAgent:
             }
 
             # Execute current task
-            success, response = ChatAgent.execute_task(task_context, messages)
+            success, response, task_modified_files = ChatAgent.execute_task(task_context, messages)
+            all_modified_files.update(task_modified_files)
 
             if success:
                 task["status"] = "completed"
@@ -88,6 +90,18 @@ class ChatAgent:
                 task["status"] = "failed"
                 print(f"Task {task_id} failed. Aborting plan execution.")
                 break
+
+        # V0.9 Code Review & Quality Assurance
+        if all_modified_files:
+            print("\n--- Initiating Code Review & QA ---")
+            from reviewer.reviewer_agent import ReviewerAgent
+            review_report = ReviewerAgent.review_and_improve(all_modified_files, ChatAgent.tool_manager)
+
+            if review_report:
+                messages.append({
+                    "role": "system",
+                    "content": f"Code Review Report:\n{review_report}\n\nPlease include code review improvements and results in the final summary."
+                })
 
         # 5. Generate and store/update project summary
         ChatAgent.memory_manager.update_project_summary(user_message, tasks)
@@ -201,6 +215,6 @@ class ChatAgent:
                 "role": "assistant",
                 "content": "Error: Maximum iteration limit reached without concluding task."
             })
-            return False, "Error: Maximum iteration limit reached without concluding task."
+            return False, "Error: Maximum iteration limit reached without concluding task.", modified_files
 
-        return True, last_response
+        return True, last_response, modified_files
