@@ -48,7 +48,7 @@ class ExecutorAgent:
         )
         task_history.append({"role": "user", "content": task_instruction})
 
-        for iteration in range(1, 11):
+        for iteration in range(1, 5):  # Max 4 iterations per task for speed
             print(f"  [Executor] Task Iteration {iteration}...")
             response = LLMService.chat(messages=task_history)
             last_response = response
@@ -61,6 +61,7 @@ class ExecutorAgent:
 
                 if tool_name == "write_file" and "path" in arguments:
                     modified_files.add(arguments["path"])
+                    context.code_changed = True
                 elif tool_name == "delete_file" and "path" in arguments:
                     MemoryManager().delete_file_summary(arguments["path"])
 
@@ -73,6 +74,7 @@ class ExecutorAgent:
                 is_exec_tool = tool_name in ["run_command", "run_python", "run_pip", "run_npm", "run_git"]
                 if is_exec_tool and (not result.get("success", False) or result.get("exit_code", 0) != 0):
                     print(f"  [Debugger] Intercepting execution failure for tool '{tool_name}'...")
+                    context.execution_failed = True  # Mark that Debugger was invoked
                     result = DebuggerAgent.debug_and_retry(
                         tool_name=tool_name,
                         arguments=arguments,

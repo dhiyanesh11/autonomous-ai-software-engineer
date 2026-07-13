@@ -2,10 +2,12 @@ from openai import OpenAI
 from config import settings
 
 api_key = settings.OPENROUTER_API_KEY
-if api_key.lower() == "ollama":
+provider = settings.LLM_PROVIDER.lower()
+
+if provider == "ollama" or api_key.lower() == "ollama":
     client = OpenAI(
         api_key="ollama",
-        base_url="http://localhost:11434/v1",
+        base_url=settings.OLLAMA_BASE_URL,
     )
 else:
     client = OpenAI(

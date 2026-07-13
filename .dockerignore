@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.pyc
+.git/
+frontend/node_modules/
+backend/workspace/
+vector_db/chroma/
+.env
+docker/
+.idea/
+.vscode/

@@ -2,7 +2,7 @@ import { create } from "zustand";
 import axios from "axios";
 
 // API Base URL
-export const API_BASE = "http://localhost:8000";
+export const API_BASE = `http://${window.location.hostname}:8000`;
 
 export interface Task {
   id: number;
@@ -186,7 +186,7 @@ export const useStore = create<AppState>((set, get) => ({
     }));
     
     // Connect to WebSocket chat endpoint
-    const ws = new WebSocket(`ws://localhost:8000/ws/chat`);
+    const ws = new WebSocket(`ws://${window.location.hostname}:8000/ws/chat`);
     
     ws.onopen = () => {
       ws.send(JSON.stringify({ message }));

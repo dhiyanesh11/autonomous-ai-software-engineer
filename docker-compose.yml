@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: autonomous-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENROUTER_API_KEY=ollama
+      - MODEL=qwen2.5-coder:7b
+      - LLM_PROVIDER=ollama
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434/v1
+    volumes:
+      # Mount workspace and vector db storage folders to persist projects and agent memory
+      - ./backend/workspace:/app/backend/workspace
+      - ./vector_db/chroma:/app/vector_db/chroma
+    extra_hosts:
+      # Ensures host.docker.internal resolves correctly to the host machine across all platforms
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+
+  # ── FUTURE SERVICES PLACEHOLDERS ─────────────────────────────────────────
+  # frontend:
+  #   # Future containerization for the React dashboard
+  #   # build:
+  #   #   context: ./frontend
+  #   # ports:
+  #   #   - "5173:5173"
+  #   # depends_on:
+  #   #   backend:
+  #   #     condition: service_healthy
+
+  # local-ollama:
+  #   # Optional local Ollama runner within the container network
+  #   # image: ollama/ollama:latest
+  #   # volumes:
+  #   #   - ./ollama_data:/root/.ollama
+  #   # ports:
+  #   #   - "11434:11434"

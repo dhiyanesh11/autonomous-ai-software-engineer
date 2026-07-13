@@ -17,3 +17,12 @@ app.add_middleware(
 )
 
 app.include_router(router)
+
+@app.get("/")
+def read_root():
+    return {"status": "online", "message": "Autonomous AI Software Engineer API server is running."}
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}

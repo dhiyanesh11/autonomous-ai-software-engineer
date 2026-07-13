@@ -12,6 +12,12 @@ class AgentContext:
         self.modified_files = set()
         self.tool_manager = ToolManager()
 
+        # --- Conditional Routing Flags ---
+        # Set to True when at least one execution tool fails (triggers Debugger)
+        self.execution_failed: bool = False
+        # Set to True when any file is written/modified (triggers Reviewer + Memory update)
+        self.code_changed: bool = False
+
         # Reconfigure standard output encoding to handle unicode safely
         try:
             sys.stdout.reconfigure(encoding='utf-8')

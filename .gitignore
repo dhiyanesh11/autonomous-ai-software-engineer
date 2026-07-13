@@ -17,3 +17,9 @@ Thumbs.db
 # Databases & Vector db
 *.db
 vector_db/
+
+# Workspace & History
+backend/workspace/*
+!backend/workspace/.gitkeep
+backend/history.json
+backend/test_conditional_routing.py
