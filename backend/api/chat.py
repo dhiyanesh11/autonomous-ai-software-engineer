@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from agents.chat_agent import ChatAgent
+from agents.manager_agent import ManagerAgent
 from models.schemas import ChatRequest, ChatResponse
 
 router = APIRouter()
@@ -9,6 +9,6 @@ router = APIRouter()
 @router.post("/chat", response_model=ChatResponse)
 def chat(request: ChatRequest):
 
-    reply = ChatAgent.run(request.message)
+    reply = ManagerAgent.run(request.message)
 
     return ChatResponse(response=reply)

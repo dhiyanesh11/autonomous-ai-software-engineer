@@ -2,7 +2,7 @@
 
 An autonomous AI coding assistant built from scratch using FastAPI, React, and modern LLMs. This project gradually evolves from a simple AI chatbot into a multi-agent software engineer capable of planning, writing, debugging, reviewing, and executing code.
 
-> **Current Version:** V0.9 ✅
+> **Current Version:** V1.0 ✅
 
 ---
 
@@ -33,7 +33,7 @@ The goal is to understand **how these systems work internally** by building one 
 | V0.7 | ✅ | Memory (RAG) |
 | V0.8 | ✅ | Auto Debugging & Self-Healing |
 | V0.9 | ✅ | Code Review & QA |
-| V1.0 | ⏳ | Multi-Agent AI Software Engineer |
+| V1.0 | ✅ | Multi-Agent AI Software Engineer |
 
 ---
 
@@ -272,17 +272,17 @@ Code Review & Quality Assurance
 
 ---
 
-## 🔄 V1.0
+## ✅ V1.0
 
 Multi-Agent Autonomous AI Software Engineer
 
-Manager Agent
-
-- Planner
-- Coder
-- Debugger
-- Reviewer
-- Memory
+- **ManagerAgent**: Entry point orchestrating pipeline context and histories.
+- **PlannerAgent**: Decomposes user request into structured checklists.
+- **ExecutorAgent**: Executes tools in task-scoped histories to optimize model outputs.
+- **DebuggerAgent**: Self-heals failures and handles package recovery.
+- **ReviewerAgent**: Performs code review and applies safe refactorings.
+- **MemoryAgent**: Exposes RAG searches and preference extractions.
+- **Orchestration**: Managed in `backend/workflow/` via context and state objects.
 
 ---
 
