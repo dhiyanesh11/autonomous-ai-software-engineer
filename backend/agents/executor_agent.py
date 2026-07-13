@@ -65,6 +65,8 @@ class ExecutorAgent:
                     MemoryManager().delete_file_summary(arguments["path"])
 
                 print(f"  Executing tool '{tool_name}' with arguments: {arguments}")
+                if context.on_event:
+                    context.on_event("tool_start", {"tool": tool_name, "arguments": arguments})
                 result = context.tool_manager.execute(tool_name, arguments)
 
                 # Auto Debugging hook
@@ -76,9 +78,12 @@ class ExecutorAgent:
                         arguments=arguments,
                         failed_result=result,
                         task_description=task_context.get("task", {}).get("description", "Execute command"),
-                        tool_manager=context.tool_manager
+                        tool_manager=context.tool_manager,
+                        on_event=context.on_event
                     )
 
+                if context.on_event:
+                    context.on_event("tool_complete", {"tool": tool_name, "result": result})
                 print(f"  Tool Result:\n{result}")
 
                 task_history.append({"role": "assistant", "content": response})

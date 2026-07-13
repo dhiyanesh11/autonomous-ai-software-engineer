@@ -11,12 +11,15 @@ from tools.file_tools import safe_path, WORKSPACE
 class DebuggerAgent:
 
     @staticmethod
-    def debug_and_retry(tool_name: str, arguments: dict, failed_result: dict, task_description: str, tool_manager) -> dict:
+    def debug_and_retry(tool_name: str, arguments: dict, failed_result: dict, task_description: str, tool_manager, on_event=None) -> dict:
         """
         Intercepts a failed command execution, parses the traceback,
         creates a backup, retrieves LLM fixes, updates the files,
         and retries execution until success or max retries are reached.
         """
+        if on_event:
+            on_event("agent_status", {"agent": "Debugger", "status": "running", "message": f"Self-healing tool '{tool_name}' failure..."})
+
         retry_manager = RetryManager(max_retries=3)
         current_result = failed_result
         backup_path = None
