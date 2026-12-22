@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     OPENROUTER_API_KEY: str = "ollama"
-    MODEL: str = "qwen2.5-coder:7b"
+    MODEL: str = "qwen3:4b"
     LLM_PROVIDER: str = "ollama"
     OLLAMA_BASE_URL: str = "http://localhost:11434/v1"
 
