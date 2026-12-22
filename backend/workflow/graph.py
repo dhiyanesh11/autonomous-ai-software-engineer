@@ -2,12 +2,10 @@ from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
-from agents.debugger_agent import DebuggerAgent
 from agents.executor_agent import ExecutorAgent
 from agents.memory_agent import MemoryAgent
 from agents.planner_agent import PlannerAgent
 from agents.reviewer_agent import ReviewerAgent
-from tools.prompt_builder import PromptBuilder
 from utils.history_manager import HistoryManager
 
 from .agent_context import AgentContext
@@ -55,10 +53,6 @@ def plan_work(state: EngineeringState) -> dict[str, Any]:
     _emit(context, "Planner", "completed", "Checklist generated.")
     if context.on_event:
         context.on_event("plan", {"tasks": tasks})
-    system_prompt = PromptBuilder.build()
-    if context.memory_context:
-        system_prompt = f"{context.memory_context}\n{system_prompt}"
-    context.history.append({"role": "system", "content": system_prompt})
     return {"tasks": tasks, "task_index": 0}
 
 
@@ -117,7 +111,6 @@ def review_changes(state: EngineeringState) -> dict[str, Any]:
     _emit(context, "Reviewer", "running", "Reviewing modified code...")
     report = ReviewerAgent.review_and_improve(
         context.modified_files,
-        context.tool_manager,
     )
     if report:
         context.history.append({
