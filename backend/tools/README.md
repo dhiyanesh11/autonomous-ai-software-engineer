@@ -1,200 +1,40 @@
-# Tools Module
+# Workspace operations and MCP
 
-## Overview
+Workspace file and terminal operations are exposed to the LangChain agent through the local MCP server in `backend/mcp_server.py`. The server runs over stdio and is started by LangChain's MCP adapter for an agent task.
 
-The `tools` module provides the execution layer for the Autonomous AI Software Engineer.
+## Available operations
 
-Instead of allowing the AI model to directly access the file system or perform actions, all operations are exposed as tools. The model requests a tool, and the backend executes it safely.
+The MCP server exposes a single structured dispatcher, `execute_project_tool`. Its `tool_name` selects a registered operation and `arguments` provides that operation's inputs.
 
-This architecture makes the system modular, secure, and easy to extend.
+| Operation | Purpose |
+| --- | --- |
+| `read_file` | Read a file inside the workspace. |
+| `write_file` | Create or overwrite a workspace file. |
+| `delete_file` | Delete a workspace file. |
+| `list_files` | List workspace files and folders. |
+| `create_directory` | Create a directory in the workspace. |
+| `path_exists` | Check a workspace path. |
+| `run_command` | Run an allowed command in the workspace. |
+| `run_python` | Run a Python script in the workspace. |
+| `run_pip` | Install or manage Python packages. |
+| `run_npm` | Run npm operations in the workspace. |
+| `run_git` | Run Git operations in the workspace. |
 
----
+## Flow
 
-## Current Tools
-
-| Tool | Description |
-|------|-------------|
-| `read_file` | Read the contents of a file from the workspace. |
-| `write_file` | Create or overwrite a file inside the workspace. |
-| `list_files` | List files and folders inside the workspace. |
-| `delete_file` | Delete a file from the workspace. |
-| `run_command` | Execute an arbitrary shell command (with safety checks). |
-| `run_python` | Run a Python script located within the workspace. |
-| `run_pip` | Run a pip command to install or manage Python packages. |
-| `run_npm` | Run an npm command in the workspace directory. |
-| `run_git` | Run a git command in the workspace directory. |
-
----
-
-## Architecture
-
-```
-User
-   │
-   ▼
-LLM (Qwen3 Coder)
-   │
-   ▼
-Tool Manager
-   │
-   ▼
-Tool Registry
-   │
-   ├── ReadFileTool
-   ├── WriteFileTool
-   ├── ListFilesTool
-   └── DeleteFileTool
-   │
-   ▼
-Workspace
+```text
+LangGraph workflow
+  -> LangChain task agent
+  -> MCPAdapter
+  -> backend/mcp_server.py (stdio)
+  -> workspace operation implementation
+  -> backend/workspace/
 ```
 
----
+The MCP server delegates to the existing operation implementations. The model does not receive direct filesystem or subprocess access. File operations validate paths under the configured workspace; terminal operations use bounded subprocess calls, timeouts, and command checks. Debugging retries call the same registered operation implementation through `services/tool_execution.py`.
 
-## Folder Structure
+## Configuration and launch
 
-```
-tools/
-│
-├── __init__.py
-├── base.py            # Base class for every tool
-├── file_tools.py      # File operation tools
-├── terminal_tools.py  # Terminal execution tools
-├── registry.py        # Registers available tools
-├── manager.py         # Executes requested tools
-└── README.md
-```
+The task agent launches `backend/mcp_server.py` automatically through LangChain's MCP adapter. Install the backend requirements before running the FastAPI application. No separate MCP server process or network endpoint is needed.
 
----
-
-## Components
-
-### BaseTool
-
-Defines the common interface that every tool must implement.
-
-Required method:
-
-```python
-execute(**kwargs)
-```
-
-Every tool inherits from `BaseTool`.
-
----
-
-### File Tools
-
-Contains implementations for:
-
-- `ReadFileTool`
-- `WriteFileTool`
-- `ListFilesTool`
-- `DeleteFileTool`
-
-Each tool is responsible for only one file operation.
-
----
-
-### Terminal Tools
-
-Contains implementations for:
-
-- `TerminalTool` (Helper Base)
-- `RunCommandTool`
-- `RunPythonTool`
-- `RunPipTool`
-- `RunNpmTool`
-- `RunGitTool`
-
-Features time tracking, process sandboxing, timeouts, and dangerous command blocks.
-
----
-
-### Tool Registry
-
-Stores all available tools.
-
-Example:
-
-```python
-TOOLS = {
-    "read_file": ReadFileTool(),
-    "write_file": WriteFileTool(),
-}
-```
-
-The registry allows tools to be added without changing the execution logic.
-
----
-
-### Tool Manager
-
-The Tool Manager acts as the single entry point for executing tools.
-
-Responsibilities:
-
-- Find the requested tool
-- Validate it exists
-- Execute it
-- Return structured results
-
----
-
-## Security
-
-All file operations are restricted to the backend `workspace/` directory.
-
-Path validation prevents directory traversal attacks such as:
-
-```
-../../Windows/System32
-```
-
-Any request outside the workspace is rejected.
-
----
-
-## Response Format
-
-Every tool returns a consistent JSON structure.
-
-Success:
-
-```json
-{
-    "success": true,
-    "content": "..."
-}
-```
-
-Failure:
-
-```json
-{
-    "success": false,
-    "error": "Reason"
-}
-```
-
----
-
-## Design Principles
-
-- Single Responsibility Principle
-- Registry Pattern
-- Tool Abstraction
-- Secure Workspace Isolation
-- Structured JSON Responses
-- Easy Extensibility
-
----
-
-## Future Tools
-
-Planned additions:
-
-- Code Search Tool
-- Browser Tool
-- Memory Tool
-- Vector Database Tool
+For model, Ollama, and OpenRouter configuration, see the root [README](../../README.md).
