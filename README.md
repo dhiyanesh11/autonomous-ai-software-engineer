@@ -1,397 +1,105 @@
-# 🤖 Autonomous AI Software Engineer
+# Autonomous AI Software Engineer
 
-An autonomous AI coding assistant built from scratch using FastAPI, React, and modern LLMs. This project gradually evolves from a simple AI chatbot into a multi-agent software engineer capable of planning, writing, debugging, reviewing, and executing code.
+An autonomous AI coding assistant that plans software tasks, modifies files, runs commands, debugs failures, reviews code, and keeps workspace memory. The backend uses LangGraph for workflow orchestration, LangChain for model and agent interfaces, and MCP for workspace tools.
 
-> **Current Version:** V1.0 ✅
+## Architecture
 
----
-
-# 🚀 Vision
-
-Instead of building another AI wrapper, this project focuses on learning and implementing the core concepts behind modern AI coding assistants such as:
-
-- Cursor
-- Claude Code
-- Devin
-- Windsurf
-- Cline
-
-The goal is to understand **how these systems work internally** by building one from scratch.
-
----
-
-# ✨ Features
-
-| Version | Status | Features |
-|----------|--------|----------|
-| V0.1 | ✅ | AI Chat |
-| V0.2 | ✅ | Secure Workspace + File Tool System |
-| V0.3 | ✅ | LLM Tool Calling (Agent Loop) |
-| V0.4 | ✅ | Terminal Execution |
-| V0.5 | ✅ | Workspace Code Generation |
-| V0.6 | ✅ | Planner Agent |
-| V0.7 | ✅ | Memory (RAG) |
-| V0.8 | ✅ | Auto Debugging & Self-Healing |
-| V0.9 | ✅ | Code Review & QA |
-| V1.0 | ✅ | Multi-Agent AI Software Engineer |
-
----
-
-# 🏗 Architecture
-
-```
-                    User
-                      │
-                      ▼
-               React Frontend
-                      │
-               POST /chat API
-                      │
-                      ▼
-                FastAPI Backend
-                      │
-                 Chat Agent
-                      │
-                 LLM Service
-                      │
-                 Tool Manager
-              ┌───────┴────────┐
-              │                │
-         File Tools        OpenRouter API
-         Terminal Tools        │
-              │                │
-              ▼                ▼
-          Workspace      Qwen3 Coder
-
+```mermaid
+flowchart TD
+    U[User] --> API[FastAPI]
+    API --> G[LangGraph engineering workflow]
+    G --> M[Memory and planning agents]
+    G --> A[LangChain task agent]
+    A --> MCP[MCP workspace tool server]
+    MCP --> T[File and terminal operations]
+    T --> W[Project workspace]
+    A --> L[Configured chat model]
+    G --> R[Review and summary]
 ```
 
----
+The graph retrieves workspace memory, creates a task plan, runs tasks through a LangChain agent, invokes the debugger on failed execution tools, reviews changed files, updates memory, and returns a summary. LangChain discovers workspace operations from the local MCP server. MCP server tools dispatch to the project's file and terminal operations, which retain workspace path checks and command safety rules.
 
-# 📂 Project Structure
+## Model
 
-```
+The default is **Qwen3 4B**, configured for local inference through Ollama with the `qwen3:4b` model tag. This lightweight 4B model is the project's optimized local model choice. Set `MODEL` to select another provider-specific model ID.
 
-autonomous-ai-software-engineer/
+The model layer uses LangChain's OpenAI-compatible chat interface. The default Ollama endpoint is `http://localhost:11434/v1`; OpenRouter can be selected with `LLM_PROVIDER=openrouter`.
 
-├── backend/
-│   ├── agents/
-│   │   ├── chat_agent.py
-│   │   └── planner_agent.py
-│   ├── api/
-│   ├── debugger/
-│   │   ├── debugger_agent.py
-│   │   ├── error_parser.py
-│   │   └── retry_manager.py
-│   ├── reviewer/
-│   │   ├── reviewer_agent.py
-│   │   ├── review_prompt.py
-│   │   └── review_report.py
-│   ├── models/
-│   ├── services/
-│   ├── tools/
-│   │   ├── base.py
-│   │   ├── file_tools.py
-│   │   ├── terminal_tools.py
-│   │   ├── manager.py
-│   │   ├── registry.py
-│   │   └── README.md
-│   ├── utils/
-│   ├── workspace/
-│   ├── config.py
-│   ├── main.py
-│   └── requirements.txt
-│
-├── frontend/
-├── docker/
-├── vector_db/
-└── README.md
+## Main components
 
-```
+- **LangGraph workflow** in `backend/workflow/graph.py`: memory retrieval, planning, task execution, review, memory update, and finalization.
+- **LangChain task agent** in `backend/agents/executor_agent.py`: executes a task using tools discovered from MCP.
+- **MCP server** in `backend/mcp_server.py`: exposes registered workspace operations to the agent over local stdio.
+- **Model adapter** in `backend/services/llm.py`: configures LangChain's chat model for Ollama or OpenRouter.
+- **Workspace operations** in `backend/tools/`: safe file and terminal functionality used by the MCP server.
+- **FastAPI API** in `backend/api/`: REST and WebSocket endpoints for tasks and status events.
+- **ChromaDB memory** in `backend/memory/`: code, project, and conversation memory.
 
----
+## Features
 
-# ⚙️ Tech Stack
+- Multi-agent planning, execution, debugging, review, and memory workflow
+- Workspace file read/write/list/delete operations
+- Terminal, Python, pip, npm, and Git operations with safety checks and timeouts
+- MCP tool discovery between the LangChain agent and local workspace server
+- LangGraph conditional routing between task execution, review, and memory updates
+- ChromaDB retrieval-augmented workspace memory
+- FastAPI REST and WebSocket interfaces
+- Ollama local model support and OpenRouter-compatible model configuration
 
-## Backend
+## Setup
 
-- FastAPI
-- Python
-- OpenAI SDK
-- Pydantic
-- Uvicorn
-
-## AI
-
-- OpenRouter
-- Qwen3 Coder
-
-## Frontend *(Coming Soon)*
-
-- React
-- TypeScript
-- Tailwind CSS
-- Monaco Editor
-
-## Future Technologies
-
-- ChromaDB
-- LlamaIndex
-- Docker
-- AsyncIO
-
----
-
-# 🧠 Current Features
-
-### ✅ AI Chat
-
-- FastAPI REST API
-- OpenRouter Integration
-- Qwen3 Coder
-- Modular Backend
-- Logging
-- Error Handling
-
-### ✅ Tool System
-
-- Tool Abstraction (BaseTool)
-- Tool Registry
-- Tool Manager
-- Secure Workspace Sandbox
-- Read File
-- Write File
-- Delete File
-- List Files
-- Structured JSON Responses
-
-### ✅ Terminal Execution
-
-- Common execution base class helper (`TerminalTool`)
-- Execution time tracking and configurable timeouts
-- Process management using subprocess list-based args and shell=False safety
-- `run_command` with built-in safety block on dangerous commands
-- `run_python` to execute Python scripts
-- `run_pip` to manage package installations
-- `run_npm` to run Node packages (with Windows specific compatibility)
-- `run_git` to interact with source control
-
----
-
-# 🛣 Roadmap
-
-## ✅ V0.1
-
-- AI Chat
-- FastAPI Backend
-- OpenRouter Integration
-
----
-
-## ✅ V0.2
-
-Workspace Management
-
-- Read Files
-- Write Files
-- Delete Files
-- List Directory
-
----
-
-## ✅ V0.3
-
-LLM Tool Calling
-
-- Function Calling
-- Tool Selection
-- Tool Execution Loop
-- AI Uses Tools Automatically
-
----
-
-## ✅ V0.4
-
-Terminal Execution
-
-- Execute arbitrary shell commands (with command safety checks)
-- Run Python, Pip, NPM, and Git tools
-- Process isolation, timeouts, and execution time measurements
-
----
-
-## ✅ V0.5
-
-Workspace Code Generation
-
-- Multi-file project scaffolding using composable tools
-- Workspace editing (inspecting context, reading files, appending/modifying, running, and verifying)
-- `create_directory` and `path_exists` tools for workspace exploration
-
----
-
-## ✅ V0.6
-
-Planner Agent
-
-- Decomposes user requests into independent executable tasks before entering execution
-- Returns structured JSON plan with ordered tasks, tracking statuses (`pending`, `in_progress`, `completed`, `failed`)
-- Implemented decoupled worker `execute_task` inside `ChatAgent` with dynamic task context execution
-
----
-
-## ✅ V0.7
-
-Memory (RAG + Workspace Memory)
-
-- Separate vector stores for `code_memory`, `project_memory`, and `conversation_memory`
-- Top-K RAG context search injection to feed the Planner Agent with workspace history
-- Developer preference filtering and automatic task-end code summaries to avoid redundant LLM calls
-- Persistent ChromaDB indexing with updated_at/path metadata versioning
-
----
-
-## ✅ V0.8
-
-Auto Debugging & Self-Healing
-
-- Traceback parser (`ErrorParser`) to extract target files, lines, and error types
-- Automated self-healing loop executing up to 3 retries under retry manager protection
-- File backup and rollback system to revert buggy modifications and preserve sandbox files on failure
-- Recoveries from missing package dependencies by automatically invoking pip installations
-
----
-
-## ✅ V0.9
-
-Code Review & Quality Assurance
-
-- Static code analysis for formatting, readability, performance, security, and best practices
-- Auto-refactoring pipeline applying safe fixes (unused imports, range loops, redundant checks)
-- Suggestions-only report logging for high-risk warnings (secrets, database/auth configuration)
-- Synchronized code memory updates reflecting post-review refactored file content
-
----
-
-## ✅ V1.0
-
-Multi-Agent Autonomous AI Software Engineer
-
-- **ManagerAgent**: Entry point orchestrating pipeline context and histories.
-- **PlannerAgent**: Decomposes user request into structured checklists.
-- **ExecutorAgent**: Executes tools in task-scoped histories to optimize model outputs.
-- **DebuggerAgent**: Self-heals failures and handles package recovery.
-- **ReviewerAgent**: Performs code review and applies safe refactorings.
-- **MemoryAgent**: Exposes RAG searches and preference extractions.
-- **Orchestration**: Managed in `backend/workflow/` via context and state objects.
-
----
-
-# 🚀 Getting Started
-
-## Clone Repository
-
-```bash
-git clone https://github.com/dhiyanesh11/autonomous-ai-software-engineer.git
-
-cd autonomous-ai-software-engineer
-```
-
-## Backend Setup
+### Backend
 
 ```bash
 cd backend
-
 python -m venv venv
 ```
 
-### Windows
+Windows activation:
 
-```bash
-venv\Scripts\activate
+```powershell
+venv\Scripts\Activate.ps1
 ```
 
-Install dependencies
+Install Python dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Create `.env`
+Install and start [Ollama](https://ollama.com/), then download the default model:
+
+```bash
+ollama pull qwen3:4b
+```
+
+Create `backend/.env`:
 
 ```env
-OPENROUTER_API_KEY=your_api_key_here
-
-MODEL=qwen/qwen3-coder
-
+OPENROUTER_API_KEY=ollama
+LLM_PROVIDER=ollama
+MODEL=qwen3:4b
+OLLAMA_BASE_URL=http://localhost:11434/v1
 MAX_TOKENS=512
-
 TEMPERATURE=0.2
 ```
 
-Run
+To use OpenRouter instead, set `LLM_PROVIDER=openrouter`, provide your OpenRouter key in `OPENROUTER_API_KEY`, and set `MODEL` to a model ID available to your account.
+
+Run the backend from `backend/`:
 
 ```bash
 uvicorn main:app --reload
 ```
 
-Open
+API documentation: http://127.0.0.1:8000/docs
 
-```
-http://127.0.0.1:8000/docs
-```
+## Current limitations
 
----
+- The local MCP server runs over stdio and is launched by the task agent.
+- LangGraph workflow state is currently scoped to an invocation; durable checkpoint and resume support is not configured yet.
+- The frontend remains under development.
 
-# 📸 Screenshots
+## License
 
-### V0.1
-
-*(Coming Soon)*
-
----
-
-# 🎯 Learning Objectives
-
-This project is designed to learn:
-
-- Agentic AI
-- Tool Calling
-- LLM APIs
-- Prompt Engineering
-- FastAPI
-- React
-- Vector Databases
-- Retrieval-Augmented Generation (RAG)
-- Multi-Agent Systems
-- Autonomous AI Workflows
-- Production Software Architecture
-
----
-
-# 📌 Future Improvements
-
-- React Chat Interface
-- Monaco Code Editor
-- Terminal Emulator
-- Docker Sandbox
-- Git Integration
-- Streaming Responses
-- Voice Interface
-- Multi-Model Support
-- Plugin System
-
----
-
-# 📄 License
-
-This project is licensed under the MIT License.
-
----
-
-# 👨‍💻 Author
-
-**Sai Dhiyanesh**
-
-Computer Science Engineering Student
-
-Building an autonomous AI software engineer from scratch to learn modern Agentic AI systems.
+MIT License.
