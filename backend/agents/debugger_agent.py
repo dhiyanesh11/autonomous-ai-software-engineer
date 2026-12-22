@@ -138,7 +138,7 @@ class DebuggerAgent:
 
             # 5. Rerun the command
             print("  [Debugger] Rerunning command to verify fix...")
-            current_result = tool_manager.execute(tool_name, arguments)
+            current_result = execute_registered_tool(tool_name, arguments)
 
             success = current_result.get("success", False) and current_result.get("exit_code", 0) == 0
             retry_manager.record_attempt(error_info, fix_suggestion, success)
