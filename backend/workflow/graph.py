@@ -19,6 +19,7 @@ class EngineeringState(TypedDict, total=False):
     context: AgentContext
     tasks: list[dict[str, Any]]
     task_index: int
+    on_event: Any
     review_report: str
     final_reply: str
 
@@ -154,6 +155,10 @@ def finalize(state: EngineeringState) -> dict[str, Any]:
         f"✅ {len(completed)}/{len(tasks)} tasks completed.\n"
         f"📁 Files modified: {files}\n"
     )
+    if not context.modified_files:
+        _emit(context, "Reviewer", "skipped", "No files modified — Reviewer not needed.")
+    if not context.code_changed:
+        _emit(context, "Memory", "skipped", "No code changes — Memory update not needed.")
     if context.execution_failed:
         reply += "🔧 Debugger was invoked to self-heal execution failures.\n"
     if failed:
