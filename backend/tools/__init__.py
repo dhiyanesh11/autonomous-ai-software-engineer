@@ -1,1 +1,1 @@
-from .manager import ToolManager
+"""Workspace operation implementations exposed through the MCP server."""
