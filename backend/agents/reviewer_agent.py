@@ -10,7 +10,7 @@ from memory.memory_manager import MemoryManager
 class ReviewerAgent:
 
     @staticmethod
-    def review_and_improve(modified_files: set, tool_manager) -> str:
+    def review_and_improve(modified_files: set) -> str:
         """
         Reviews only modified files, automatically applies safe improvements,
         generates the final report, and updates code memories.
