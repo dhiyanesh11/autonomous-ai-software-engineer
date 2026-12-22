@@ -9,5 +9,5 @@ class Orchestrator:
         result = engineering_graph.invoke({
             "user_message": user_message,
             "on_event": on_event,
-        })
+        }, config={"recursion_limit": 128})
         return result.get("final_reply", "Pipeline finished without a summary.")
