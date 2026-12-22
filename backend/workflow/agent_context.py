@@ -1,5 +1,4 @@
 import sys
-from tools.manager import ToolManager
 
 
 class AgentContext:
@@ -10,16 +9,12 @@ class AgentContext:
         self.history = []
         self.memory_context = ""
         self.modified_files = set()
-        self.tool_manager = ToolManager()
 
-        # --- Conditional Routing Flags ---
-        # Set to True when at least one execution tool fails (triggers Debugger)
+        # Set when a tool execution fails and the LangGraph routes debugging.
         self.execution_failed: bool = False
-        # Set to True when any file is written/modified (triggers Reviewer + Memory update)
         self.code_changed: bool = False
 
-        # Reconfigure standard output encoding to handle unicode safely
         try:
-            sys.stdout.reconfigure(encoding='utf-8')
+            sys.stdout.reconfigure(encoding="utf-8")
         except Exception:
             pass
