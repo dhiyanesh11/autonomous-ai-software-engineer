@@ -5,6 +5,7 @@ from typing import Any
 
 from fastmcp import FastMCP
 
+from services.tool_execution import execute_registered_tool
 from tools.registry import TOOLS
 
 
@@ -28,24 +29,7 @@ _TOOL_CATALOG = "\n".join(
 )
 def execute_project_tool(tool_name: str, arguments: dict[str, Any]) -> dict[str, Any]:
     """Run a registered file or terminal operation inside the project workspace."""
-    tool = TOOLS.get(tool_name)
-    if tool is None:
-        return {
-            "tool_name": tool_name,
-            "success": False,
-            "error": f"Unknown workspace operation: {tool_name}",
-        }
-    if not isinstance(arguments, dict):
-        return {
-            "tool_name": tool_name,
-            "success": False,
-            "error": "Tool arguments must be an object.",
-        }
-
-    try:
-        result = tool.execute(**arguments)
-    except Exception as exc:
-        result = {"success": False, "error": str(exc)}
+    result = execute_registered_tool(tool_name, arguments)
     return {
         "tool_name": tool_name,
         "arguments": arguments,
