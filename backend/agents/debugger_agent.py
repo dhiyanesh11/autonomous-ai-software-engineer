@@ -6,12 +6,13 @@ from services.llm import LLMService
 from debugger.error_parser import ErrorParser
 from debugger.retry_manager import RetryManager
 from tools.file_tools import safe_path, WORKSPACE
+from services.tool_execution import execute_registered_tool
 
 
 class DebuggerAgent:
 
     @staticmethod
-    def debug_and_retry(tool_name: str, arguments: dict, failed_result: dict, task_description: str, tool_manager, on_event=None) -> dict:
+    def debug_and_retry(tool_name: str, arguments: dict, failed_result: dict, task_description: str, on_event=None) -> dict:
         """
         Intercepts a failed command execution, parses the traceback,
         creates a backup, retrieves LLM fixes, updates the files,
@@ -40,9 +41,9 @@ class DebuggerAgent:
                 if match:
                     module_name = match.group(1)
                     print(f"  [Debugger] Missing module '{module_name}' detected. Installing via pip...")
-                    pip_res = tool_manager.execute("run_pip", {"arguments": f"install {module_name}"})
+                    pip_res = execute_registered_tool("run_pip", {"arguments": f"install {module_name}"})
                     if pip_res.get("success"):
-                        current_result = tool_manager.execute(tool_name, arguments)
+                        current_result = execute_registered_tool(tool_name, arguments)
                         success = current_result.get("success", False) and current_result.get("exit_code", 0) == 0
                         retry_manager.record_attempt(error_info, f"Installed missing module: {module_name}", success)
                         if success:
