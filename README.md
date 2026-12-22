@@ -21,7 +21,7 @@ The graph retrieves workspace memory, creates a task plan, runs tasks through a 
 
 ## Model
 
-The default is **Qwen3 4B**, configured for local inference through Ollama with the `qwen3:4b` model tag. This lightweight 4B model is the project's optimized local model choice. Set `MODEL` to select another provider-specific model ID.
+The default is **Qwen3 4B**, configured for local inference through Ollama with the `qwen3:4b` model tag. Ollama's standard tag uses a Q4_K_M quantization for a compact local model. Set `MODEL` to select another provider-specific or custom fine-tuned model ID.
 
 The model layer uses LangChain's OpenAI-compatible chat interface. The default Ollama endpoint is `http://localhost:11434/v1`; OpenRouter can be selected with `LLM_PROVIDER=openrouter`.
 
@@ -67,11 +67,14 @@ Install Python dependencies:
 pip install -r requirements.txt
 ```
 
-Install and start [Ollama](https://ollama.com/), then download the default model:
+Install and start [Ollama](https://ollama.com/), then download and optionally run the default model:
 
 ```bash
 ollama pull qwen3:4b
+ollama run qwen3:4b
 ```
+
+The app itself connects to Ollama's OpenAI-compatible API; `ollama run` is a quick local model check. The `ollama launch` command configures supported external coding tools, so it is not needed to run this FastAPI project.
 
 Create `backend/.env`:
 
